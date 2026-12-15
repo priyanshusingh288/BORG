@@ -21,6 +21,42 @@ def cmd_init():
     Path("sandbox/.git/HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
     print("Initialized empty borg repository in sandbox/.git")
 
+def cmd_hash_object(args):
+    write = "-w" in args
+    files = [a for a in args if a != "-w"]
+
+    if not files:
+        print("usage: borg hash-object [-w] <file>")
+        sys.exit(1)
+
+    data = Path(files[0]).read_bytes()
+    sha = write_obj(data, "blob", write)
+    print(sha)
+
+def read_object(sha : str):
+    path = Path("sandbox/.git/objects") / sha[:2] / sha[2:]
+    raw =zlib.decompress(path.read_bytes())
+    header,content = raw.split(b"\x00", 1)
+    object_type = header.decode().split(" ")[0]
+
+    return object_type , content
+
+def cmd_cat_file(args):
+    if len(args) < 2:
+        print("usage: borg cat-file <-p|-t> <sha>")
+        sys.exit(1)
+
+    flag = args[0]
+    sha = args[1]
+    object_type, content = read_object(sha)
+
+    if flag == "-t":
+        print(object_type)
+    elif flag == "-p":
+        print(content.decode())
+    else:
+        print(f"unknown flag: {flag}")
+        sys.exit(1)
 
 def main():
     if len(sys.argv) < 2:
@@ -32,9 +68,13 @@ def main():
 
     if command == "init":
         cmd_init()
+    elif command == "hash-object":
+        cmd_hash_object(args)
+    elif command == "cat-file":
+        cmd_cat_file(args)
     else:
-        print(f"borg: '{command}' is not a borg command.")
-        sys.exit(1)
+        print("unknown command: ",command)
+    
 
 
 if __name__ == "__main__":
