@@ -58,6 +58,33 @@ def cmd_cat_file(args):
         print(f"unknown flag: {flag}")
         sys.exit(1)
 
+def borg_write_tree(directory: Path) -> str:
+    entries = b""
+    for item in sorted(directory.iterdir(), key = lambda p:p.name):
+        if item.name == ".git":
+           continue
+
+        if item.is_file():
+            data = item.read_bytes()
+            sha = write_obj(data, "blob", write = True)
+            mode = "100644"
+
+        elif item.is_dir():
+            sha2 = borg_write_tree(item)
+            if not sha2:
+                continue
+
+            sha = sha2
+            mode = "40000"
+        else:
+            continue
+        entries += f"{mode} {item.name}\0".encode() + bytes.fromhex(sha)
+    if not entries:
+        return ""
+
+    return write_obj(entries, "tree" , write = True)
+
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: python main.py <init|hash-object|cat-file> [args]")
@@ -72,6 +99,8 @@ def main():
         cmd_hash_object(args)
     elif command == "cat-file":
         cmd_cat_file(args)
+    elif command == "write-tree":
+        print(borg_write_tree(Path("sandbox")))
     else:
         print("unknown command: ",command)
     
