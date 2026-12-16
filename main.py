@@ -84,6 +84,34 @@ def borg_write_tree(directory: Path) -> str:
 
     return write_obj(entries, "tree" , write = True)
 
+def cmd_ls_tree(args: list[str]) -> None:
+    if not args:
+        print("Usage: python main.py ls-tree <tree-sha>")
+        sys.exit(1)
+
+    sha = args[0]
+    obj_type, content = read_object(sha)
+
+    if obj_type != "tree":
+        print(f"fatal: not a tree object (got {obj_type})")
+        sys.exit(1)
+
+    i = 0
+    while i < len(content):
+        space_idx = content.find(b" ", i)
+        mode = content[i:space_idx].decode()
+
+        null_idx = content.find(b"\x00", space_idx)
+        name = content[space_idx + 1 : null_idx].decode()
+
+        raw_sha = content[null_idx + 1 : null_idx + 21]
+        sha_hex = raw_sha.hex()
+
+        entry_type = "tree" if mode == "40000" else "blob"
+        print(f"{mode.zfill(6)} {entry_type} {sha_hex}\t{name}")
+
+        i = null_idx + 21
+
 
 def main():
     if len(sys.argv) < 2:
@@ -101,6 +129,8 @@ def main():
         cmd_cat_file(args)
     elif command == "write-tree":
         print(borg_write_tree(Path("sandbox")))
+    elif command == "ls-tree":
+        cmd_ls_tree(args)
     else:
         print("unknown command: ",command)
     
