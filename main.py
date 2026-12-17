@@ -60,7 +60,7 @@ def cmd_cat_file(args):
 
 def borg_write_tree(directory: Path) -> str:
     entries = b""
-    for item in sorted(directory.iterdir(), key = lambda p:p.name):
+    for item in sorted(directory.iterdir(), key=lambda p: p.name + ("/" if p.is_dir() else "")):
         if item.name == ".git":
            continue
 
@@ -97,20 +97,13 @@ def cmd_ls_tree(args: list[str]) -> None:
         sys.exit(1)
 
     i = 0
-    while i < len(content):
+
+    while(i < len(content)):
         space_idx = content.find(b" ", i)
-        mode = content[i:space_idx].decode()
+        mode = content[i : space_idx].decode()
 
-        null_idx = content.find(b"\x00", space_idx)
-        name = content[space_idx + 1 : null_idx].decode()
-
-        raw_sha = content[null_idx + 1 : null_idx + 21]
-        sha_hex = raw_sha.hex()
-
-        entry_type = "tree" if mode == "40000" else "blob"
-        print(f"{mode.zfill(6)} {entry_type} {sha_hex}\t{name}")
-
-        i = null_idx + 21
+        bull_idx = content.find(b"\x00",space_idx)
+        name = content
 
 
 def main():
