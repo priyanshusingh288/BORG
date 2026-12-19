@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+import time
 import hashlib
 import zlib
 
@@ -105,6 +106,41 @@ def cmd_ls_tree(args: list[str]) -> None:
         bull_idx = content.find(b"\x00",space_idx)
         name = content
 
+def commit_tree(args):
+    if len(args) < 1:
+        print("usage of commit tree <tree-sha> [-p parent-tree] -m <message>")
+        sys.exit(1)
+
+    tree_sha = args[0]
+    parent_sha = None
+    message = None
+
+    i = 1
+    while(i <  len(args)):
+        if args[i] == "-p":
+           parent_sha = args[i+1]
+           i +=  2
+        elif args[i] == "-m":
+            message = args[i+1]
+            i += 2
+        else:
+            i += 1
+    if message is None:
+        print("usage: commit-tree <tree_sha> [-p <parent>] -m <message>")
+        sys.exit(1)
+
+    lines = [f"tree {tree_sha}"]
+    if parent_sha is not None:
+        lines.append(f"parent {parent_sha}")
+
+    timestamp = int(time.time())
+    time_zone = "+0530"
+    lines.append(f"author Priyanshu <priyanshu@example.com> {timestamp} {time_zone}")
+    lines.append(f"committer Priyanshu <priyanshu@example.com> {timestamp} {time_zone}")
+
+    payload = ("\n".join(lines) + f"\n\n{message}\n").encode()
+    commit_sha = write_obj(payload, "commit", write=True)
+    print(commit_sha)
 
 def main():
     if len(sys.argv) < 2:
@@ -124,6 +160,8 @@ def main():
         print(borg_write_tree(Path("sandbox")))
     elif command == "ls-tree":
         cmd_ls_tree(args)
+    elif command == "commit-tree":
+         commit_tree(args)
     else:
         print("unknown command: ",command)
     
