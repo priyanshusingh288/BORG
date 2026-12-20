@@ -1,4 +1,4 @@
-import sys
+import sys,os
 from pathlib import Path
 import time
 import hashlib
@@ -142,6 +142,11 @@ def commit_tree(args):
     commit_sha = write_obj(payload, "commit", write=True)
     print(commit_sha)
 
+def update_ref(ref_path: str, sha: str):
+    full_path = Path("sandbox/.git") / ref_path
+    full_path.parent.mkdir(parents=True, exist_ok=True)
+    full_path.write_text(f"{sha}\n")
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: python main.py <init|hash-object|cat-file> [args]")
@@ -162,6 +167,8 @@ def main():
         cmd_ls_tree(args)
     elif command == "commit-tree":
          commit_tree(args)
+    elif command == "update-ref":
+        update_ref(args[0],args[1])
     else:
         print("unknown command: ",command)
     
