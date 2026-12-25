@@ -143,13 +143,21 @@ def cmd_commit_tree(args):
 
     print(commit_tree(tree_sha, parent_sha, message))
 
-def update_ref(ref_path: str, sha: str):
-    full_path = Path("sandbox/.git") / ref_path
-    full_path.parent.mkdir(parents=True, exist_ok=True)
-    full_path.write_text(f"{sha}\n")
+def update_ref(ref_path, sha):
+    full_pathh = Path("sandbox/.git") / ref_path
+    full_pathh.parent.mkdir(parents = True, exist_ok = True)
+    full_pathh.write_test(f"{sha}\n" , newlinw = "\n")
 
-def get_head():
-    pass
+def cmd_update_ref(args):
+    if len(args) != 2:
+        print("usage: update-ref <ref> <sha>")
+        sys.exit(1)
+    ref_path , sha = args
+    if len(sha) != 40:
+        print("fatal : not a vlaid sha put down")
+        sys.exit(1)
+
+
 
 def main():
     if len(sys.argv) < 2:
