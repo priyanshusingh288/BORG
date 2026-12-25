@@ -106,46 +106,50 @@ def cmd_ls_tree(args: list[str]) -> None:
         bull_idx = content.find(b"\x00",space_idx)
         name = content
 
-def commit_tree(args):
-    if len(args) < 1:
-        print("usage of commit tree <tree-sha> [-p parent-tree] -m <message>")
-        sys.exit(1)
-
-    tree_sha = args[0]
-    parent_sha = None
-    message = None
-
-    i = 1
-    while(i <  len(args)):
-        if args[i] == "-p":
-           parent_sha = args[i+1]
-           i +=  2
-        elif args[i] == "-m":
-            message = args[i+1]
-            i += 2
-        else:
-            i += 1
-    if message is None:
-        print("usage: commit-tree <tree_sha> [-p <parent>] -m <message>")
-        sys.exit(1)
-
+def commit_tree(tree_sha, parent_sha, message):
     lines = [f"tree {tree_sha}"]
     if parent_sha is not None:
         lines.append(f"parent {parent_sha}")
 
-    timestamp = int(time.time())
-    time_zone = "+0530"
-    lines.append(f"author Priyanshu <priyanshu@example.com> {timestamp} {time_zone}")
-    lines.append(f"committer Priyanshu <priyanshu@example.com> {timestamp} {time_zone}")
+    who = f"Priyanshu <priyanshu@example.com> {int(time.time())} +0530"
+    lines.append(f"author {who}")
+    lines.append(f"committer {who}")
 
     payload = ("\n".join(lines) + f"\n\n{message}\n").encode()
-    commit_sha = write_obj(payload, "commit", write=True)
-    print(commit_sha)
+    return write_obj(payload, "commit", write=True)
+
+def cmd_commit_tree(args):
+    usage = "usage: commit-tree <tree> [-p <parent>] -m <message>"
+    if not args:
+        print(usage)
+        sys.exit(1)
+
+    tree_sha, parent_sha, message = args[0], None, None
+    i = 1
+    while i < len(args):
+        if args[i] == "-p" and i + 1 < len(args):
+            parent_sha = args[i + 1]
+            i += 2
+        elif args[i] == "-m" and i + 1 < len(args):
+            message = args[i + 1]
+            i += 2
+        else:
+            print(usage)
+            sys.exit(1)
+
+    if message is None:
+        print(usage)
+        sys.exit(1)
+
+    print(commit_tree(tree_sha, parent_sha, message))
 
 def update_ref(ref_path: str, sha: str):
     full_path = Path("sandbox/.git") / ref_path
     full_path.parent.mkdir(parents=True, exist_ok=True)
     full_path.write_text(f"{sha}\n")
+
+def get_head():
+    pass
 
 def main():
     if len(sys.argv) < 2:
@@ -166,7 +170,7 @@ def main():
     elif command == "ls-tree":
         cmd_ls_tree(args)
     elif command == "commit-tree":
-         commit_tree(args)
+        cmd_commit_tree(args)
     elif command == "update-ref":
         update_ref(args[0],args[1])
     else:
