@@ -157,7 +157,17 @@ def cmd_update_ref(args):
         print("fatal : not a vlaid sha put down")
         sys.exit(1)
 
+    update_ref(ref_path, sha)
 
+def get_head_commit():
+    head = Path("sandbox/.git/HEAD").read_text().strip()
+    ref_file = Path("sandbox/.git") / head.removeprefix("ref")
+    if not ref_file.exists():
+        return None
+    return ref_file.read_text().strip()
+
+def commit(message):
+    pass
 
 def main():
     if len(sys.argv) < 2:
@@ -181,6 +191,11 @@ def main():
         cmd_commit_tree(args)
     elif command == "update-ref":
         update_ref(args[0],args[1])
+    elif command == "commit":
+        if len(args) != 2 or args[0] != "-m":
+            print('usage: commit -m "message"')
+            sys.exit(1)
+        commit(args[1])
     else:
         print("unknown command: ",command)
     
