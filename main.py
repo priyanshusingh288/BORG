@@ -146,7 +146,7 @@ def cmd_commit_tree(args):
 def update_ref(ref_path, sha):
     full_pathh = Path("sandbox/.git") / ref_path
     full_pathh.parent.mkdir(parents = True, exist_ok = True)
-    full_pathh.write_test(f"{sha}\n" , newlinw = "\n")
+    full_pathh.write_text(f"{sha}\n" , newline = "\n")
 
 def cmd_update_ref(args):
     if len(args) != 2:
