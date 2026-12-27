@@ -161,9 +161,10 @@ def cmd_update_ref(args):
 
 def get_head_commit():
     head = Path("sandbox/.git/HEAD").read_text().strip()
-    ref_file = Path("sandbox/.git") / head.removeprefix("ref")
+    ref_file = Path("sandbox/.git") / head.removeprefix("ref: ")
     if not ref_file.exists():
         return None
+        
     return ref_file.read_text().strip()
 
 def commit(message):
