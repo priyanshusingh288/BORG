@@ -168,8 +168,14 @@ def get_head_commit():
     return ref_file.read_text().strip()
 
 def commit(message):
-    pass
+    tree_sha = borg_write_tree(Path("sandbox"))
+    if not tree_sha:
+        print("nothing to commit")
 
+    parent_sha = get_head_commit()
+    sha = commit_tree(tree_sha, parent_sha, message)
+    update_ref("refs/head/main", sha)
+    print(sha)
 def main():
     if len(sys.argv) < 2:
         print("Usage: python main.py <init|hash-object|cat-file> [args]")
